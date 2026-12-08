@@ -48,6 +48,18 @@ class PictureShapeTest {
     }
 
     @Test
+    fun ultrawideComputesValidRenderSizeWithoutStretch() {
+        assertTrue(PictureShape.isUltrawideScreen(2400, 1080))
+        assertFalse(PictureShape.isUltrawideScreen(1920, 1080))
+        assertEquals("1280x576", PictureShape.renderSizeForScreen(2400, 1080))
+        assertEquals("1280x540", PictureShape.renderSizeForScreen(2560, 1080))
+        assertEquals(
+            listOf("MW2_PICTURE_43" to "", "MW2_RENDER" to "1280x576"),
+            PictureShape.forRun(PictureShape.ULTRAWIDE, offered = true, screenWidth = 2400, screenHeight = 1080),
+        )
+    }
+
+    @Test
     fun sixteenByNineIsTheDefault() {
         assertEquals(0, PictureShape.WIDE)
         val prefs = File(sources, "Prefs.kt").readText()
@@ -60,7 +72,7 @@ class PictureShapeTest {
         val activity = File(sources, "GameActivity.kt")
         val line = only(activity, "PictureShape.forRun(")
         assertEquals("under no condition on the title", 8, line.length - line.trimStart().length)
-        assertTrue(line, line.contains("prefs.pictureShape, Title.hasPictureShape"))
+        assertTrue(line, line.contains("Title.hasPictureShape"))
         // Nothing else writes the switch its own way.
         val others = sources.listFiles().orEmpty().filter { it.name != "PictureShape.kt" }
             .flatMap { it.readLines() }.filter { it.contains("\"MW2_PICTURE_43\"") }

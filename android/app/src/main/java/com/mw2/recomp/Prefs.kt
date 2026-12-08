@@ -217,9 +217,17 @@ class Prefs(context: Context) {
      */
     var pictureShape: Int
         get() = if (!Title.hasPictureShape) PictureShape.WIDE
-        else store.getInt(KEY_PICTURE_SHAPE, PictureShape.WIDE).coerceIn(PictureShape.WIDE, PictureShape.FOUR_THREE)
+        else store.getInt(KEY_PICTURE_SHAPE, PictureShape.WIDE).coerceIn(PictureShape.WIDE, PictureShape.ULTRAWIDE)
         set(value) = store.edit()
-            .putInt(KEY_PICTURE_SHAPE, value.coerceIn(PictureShape.WIDE, PictureShape.FOUR_THREE)).apply()
+            .putInt(KEY_PICTURE_SHAPE, value.coerceIn(PictureShape.WIDE, PictureShape.ULTRAWIDE)).apply()
+
+    /** Defaults to [PictureShape.ULTRAWIDE] on ultrawide screens until the user picks a shape. */
+    fun effectivePictureShape(screenWidth: Int, screenHeight: Int): Int {
+        if (!Title.hasPictureShape) return PictureShape.WIDE
+        if (store.contains(KEY_PICTURE_SHAPE)) return pictureShape
+        return if (PictureShape.isUltrawideScreen(screenWidth, screenHeight)) PictureShape.ULTRAWIDE
+        else PictureShape.WIDE
+    }
 
     /**
      * Once per install: a saved cap goes, so the screen's own rate takes

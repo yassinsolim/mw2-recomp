@@ -769,10 +769,10 @@ class SettingsActivity : AppCompatActivity() {
         findViewById<Button>(R.id.driver_other).setOnClickListener {
             startActivity(Intent(this, DriverActivity::class.java))
         }
-        // 16:9, 4:3: read when the game starts. The row is the titles' that offer the 4:3 mode (Title.hasPictureShape).
+        // 16:9, 4:3, Ultrawide: read when the game starts. The row is the titles' that offer the 4:3 mode (Title.hasPictureShape).
         val pictureShapeLabel: TextView = findViewById(R.id.picture_shape_label)
         val pictureShape: SeekBar = findViewById(R.id.picture_shape)
-        pictureShape.max = PictureShape.FOUR_THREE
+        pictureShape.max = PictureShape.ULTRAWIDE
         pictureShape.setOnSeekBarChangeListener(object : Simple() {
             override fun onProgressChanged(bar: SeekBar, value: Int, fromUser: Boolean) {
                 pictureShapeLabel.text = pictureShapeText(value)
@@ -793,7 +793,13 @@ class SettingsActivity : AppCompatActivity() {
 
     private fun pictureShapeText(choice: Int): String = getString(
         R.string.picture_shape,
-        getString(if (choice == PictureShape.FOUR_THREE) R.string.picture_shape_4_3 else R.string.picture_shape_16_9),
+        getString(
+            when (choice) {
+                PictureShape.FOUR_THREE -> R.string.picture_shape_4_3
+                PictureShape.ULTRAWIDE -> R.string.picture_shape_ultrawide
+                else -> R.string.picture_shape_16_9
+            },
+        ),
     )
 
     private fun depthOfFieldText(on: Boolean): String =
